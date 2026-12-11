@@ -1,0 +1,50 @@
+// ============================================================
+// Routing Forms — Prisma models
+// Append these to packages/prisma/schema.prisma then run migrate
+// ============================================================
+
+model RoutingForm {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  disabled    Boolean  @default(false)
+  /// JSON array of FormField
+  fields      Json     @default("[]")
+  /// JSON array of Route
+  routes      Json     @default("[]")
+  /// JSON RoutingFormSettings
+  settings    Json     @default("{}")
+  position    Int      @default(0)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  responses RoutingFormResponse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([disabled])
+}
+
+model RoutingFormResponse {
+  id     String @id @default(cuid())
+  formId String
+  form   RoutingForm @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  /// Map of field.identifier → answer
+  response Json
+
+  /// Route that matched (nullable if no match)
+  chosenRouteId String?
+
+  /// Optional link to a resulting booking
+  bookingUid String?
+
+  createdAt DateTime @default(now())
+
+  @@index([formId])
+  @@index([createdAt])
+  @@index([chosenRouteId])
+}
